@@ -42,6 +42,8 @@ label{font-weight:600;font-size:14px;display:block;margin-top:8px}
 .order-card{background:#fff;border:1px solid #EDE3D0;border-radius:14px;padding:14px;margin:10px 0;cursor:pointer}
 .badge{display:inline-block;border-radius:14px;padding:2px 10px;font-size:12px;font-weight:700;background:#FDF0D5;color:#7A5410}
 .badge.paid{background:#DDF3EC;color:#0E7C66}.badge.bad{background:#FBE3E0;color:#B3261E}
+.bigamt{font-size:44px;font-weight:800;text-align:center;margin:10px 0 2px;color:#1C2321;letter-spacing:.5px}
+.depbtn{margin-top:10px}
 .qr{display:block;margin:12px auto;max-width:260px;width:100%;border:1px solid #EDE3D0;border-radius:12px}
 .paybtn{display:block;text-align:center;background:#E8B33C;color:#231a02;text-decoration:none;font-weight:800;border-radius:12px;padding:13px;margin:10px 0}
 .msgs{display:flex;flex-direction:column;gap:8px;max-height:320px;overflow-y:auto}

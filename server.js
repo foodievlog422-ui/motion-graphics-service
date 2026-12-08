@@ -44,6 +44,14 @@ const revisionPaise = (sec) => Math.round(sec * 400 / 30); // Rs 4 per 30 sec
 let storeP = null;
 const getStore = () => (storeP ||= makeStore());
 
+// Indian mobile normalise: sirf digits, 91-prefix / 0-prefix hatao, last 10 digits.
+function normalizeMobile(raw) {
+  let d = String(raw || '').replace(/\D/g, '');
+  if (d.length === 12 && d.startsWith('91')) d = d.slice(2);
+  if (d.length === 11 && d.startsWith('0')) d = d.slice(1);
+  return /^[6-9]\d{9}$/.test(d) ? d : null;
+}
+
 const hashPw = (pw, salt) => crypto.scryptSync(pw, salt, 32).toString('hex');
 function sign(t) { return crypto.createHmac('sha256', SESSION_SECRET).update(t).digest('hex').slice(0, 32); }
 function cookies(req) { const o = {}; (req.headers.cookie || '').split(';').forEach(c => { const [k, ...v] = c.trim().split('='); if (k) o[k] = v.join('='); }); return o; }
@@ -91,8 +99,36 @@ async function handler(req, res) {
       if (!user || hashPw(String(b.password || ''), user.salt) !== user.pass_hash) return send(res, 401, { error: 'Login ya password galat hai' });
       await setSess(res, { uid: user.id, role: 'user' }); return send(res, 200, { ok: true, name: user.name });
     }
+    // ---- Unified mobile auth (owner's locked pattern, tuition site jaisa):
+    // EK form, sirf Mobile Number + Password, EK button.
+    // Naya number -> account apne aap banta hai + turant login.
+    // Purana number + sahi password -> login. Galat password -> saaf error, koi duplicate account nahi.
+    if (p === '/api/auth/mobile' && req.method === 'POST') {
+      const b = await body(req);
+      const mobile = normalizeMobile(b.mobile);
+      if (!mobile) return send(res, 400, { error: 'Sahi 10-digit ka Indian mobile number dalo' });
+      if (!b.password || String(b.password).length < 6) return send(res, 400, { error: 'Password kam se kam 6 character ka rakho' });
+      const existing = await store.userByLogin(mobile);
+      if (existing) {
+        if (hashPw(String(b.password), existing.salt) !== existing.pass_hash) return send(res, 401, { error: 'Password galat hai — isi number se pehle hi account bana hai, sahi password dalo. Naya account nahi banega.' });
+        await setSess(res, { uid: existing.id, role: 'user' });
+        return send(res, 200, { ok: true, created: false, name: existing.name || '' });
+      }
+      const salt = crypto.randomBytes(8).toString('hex');
+      const user = { id: uid('usr'), name: '', email: null, mobile, pass_hash: hashPw(String(b.password), salt), salt, created_at: now() };
+      await store.createUser(user); await setSess(res, { uid: user.id, role: 'user' });
+      return send(res, 200, { ok: true, created: true, name: '' });
+    }
+    // Optional naam — signup par NAHI manga jata, login ke baad account area se jod sakte ho.
+    if (p === '/api/auth/name' && req.method === 'POST') {
+      const s = await session(req); if (!s || !s.uid) return send(res, 401, { error: 'Login chahiye' });
+      const b = await body(req); const name = String(b.name || '').trim().slice(0, 60);
+      if (!name) return send(res, 400, { error: 'Naam khaali hai' });
+      await store.updateUser(s.uid, { name });
+      return send(res, 200, { ok: true, name });
+    }
     if (p === '/api/auth/logout' && req.method === 'POST') { const s = await session(req); if (s) await store.delSession((cookies(req).mg_session || '').split('.')[0]); res.setHeader('Set-Cookie', 'mg_session=; HttpOnly; Path=/; Max-Age=0'); return send(res, 200, { ok: true }); }
-    if (p === '/api/auth/me') { const s = await session(req); if (!s) return send(res, 200, { loggedIn: false }); if (s.role === 'admin') return send(res, 200, { loggedIn: true, admin: true }); const user = await store.userById(s.uid); return send(res, 200, { loggedIn: true, name: user ? user.name : '' }); }
+    if (p === '/api/auth/me') { const s = await session(req); if (!s) return send(res, 200, { loggedIn: false }); if (s.role === 'admin') return send(res, 200, { loggedIn: true, admin: true }); const user = await store.userById(s.uid); return send(res, 200, { loggedIn: true, name: user ? (user.name || '') : '', mobile: user ? (user.mobile || '') : '' }); }
 
     // ---- Admin setup/login: password is set by the OWNER himself on first setup.
     if (p === '/api/admin/status') return send(res, 200, { setupNeeded: !(await store.getSetting('admin_hash')) });
@@ -194,6 +230,8 @@ async function handler(req, res) {
 
     // Static
     const pub = path.join(__dirname, 'public');
+    // Hidden owner route — UI me kahin link nahi hai, sirf direct URL se khulta hai.
+    if (p === '/owner') { res.writeHead(200, { 'Content-Type': 'text/html' }); return res.end(fs.readFileSync(path.join(pub, 'owner.html'))); }
     let file = p === '/' ? path.join(pub, 'index.html') : path.join(pub, p);
     if (!file.startsWith(pub) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) file = path.join(pub, 'index.html');
     const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png' };

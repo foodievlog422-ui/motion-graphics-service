@@ -25,16 +25,21 @@
 <table class="ptable"><tr><td>30 sec</td><td>₹10</td></tr><tr><td>1 min</td><td>₹20</td></tr><tr><td>1:30</td><td>₹30</td></tr><tr><td>2 min</td><td>₹40</td></tr><tr><td>3 min</td><td>₹60</td></tr><tr><td>5 min</td><td>₹100</td></tr><tr><td>10 min</td><td>₹200</td></tr></table>
 </section>
 
-<section id="auth" class="card hidden">
-<h2 id="authTitle">Signup / Login</h2>
-<div class="tabs"><button id="tabSignup" class="tab on" onclick="authTab('signup')">Signup</button><button id="tabLogin" class="tab" onclick="authTab('login')">Login</button></div>
-<div id="signupForm">
-<input id="su_name" placeholder="Tumhara naam"><input id="su_email" placeholder="Email"><input id="su_mobile" placeholder="Mobile (optional)"><input id="su_pass" type="password" placeholder="Password (min 6 character)">
-<button class="cta" onclick="doSignup()">Signup Karo</button></div>
-<div id="loginForm" class="hidden">
-<input id="li_login" placeholder="Email ya Mobile"><input id="li_pass" type="password" placeholder="Password">
-<button class="cta" onclick="doLogin()">Login Karo</button></div>
+<section id="auth" class="card">
+<h2>Login / Account Banayein</h2>
+<p class="note">Sirf mobile number aur password. <b>Naya number daloge to account apne aap ban jayega</b> aur turant login ho jaoge. Purana number + sahi password = seedha login.</p>
+<input id="ma_mobile" type="tel" inputmode="numeric" autocomplete="tel" maxlength="13" placeholder="Mobile number (10 digit)">
+<input id="ma_pass" type="password" autocomplete="current-password" placeholder="Password (min 6 character)">
+<button class="cta" onclick="doMobileAuth()">Login / Account Banayein</button>
 <p id="authMsg" class="msg"></p>
+</section>
+
+<section id="profile" class="card hidden">
+<h2>Mera Account</h2>
+<p class="note" id="profileInfo"></p>
+<label>Apna naam jodo (optional)</label>
+<div class="row"><div><input id="pf_name" placeholder="Tumhara naam"></div><div><button class="cta small" onclick="saveName()">Naam Save Karo</button></div></div>
+<p id="profileMsg" class="msg"></p>
 </section>
 
 <section id="order" class="card hidden">
@@ -62,6 +67,12 @@
 
 <section id="myorders" class="hidden"><h2>Mere Orders</h2><div id="orderList"></div></section>
 
+<section id="deposit" class="card hidden">
+<button class="ghost" onclick="closeDeposit()">← Wapas</button>
+<h2>Deposit — Payment Karo</h2>
+<div id="dep_body"></div>
+</section>
+
 <section id="detail" class="card hidden">
 <button class="ghost" onclick="backToOrders()">← Saare Orders</button>
 <h2 id="d_title">Order</h2><div id="d_body"></div>
@@ -72,14 +83,7 @@
 <div id="d_rev"></div>
 </section>
 
-<section id="admin" class="card hidden">
-<h2>Owner Panel</h2>
-<div id="adminGate"></div>
-<div id="adminBody" class="hidden"><p class="note" id="adminNote"></p><div id="adminOrders"></div></div>
-</section>
-
-<footer><p>MotionKaro — Motion Graphics Video Service · 2 revision free (10 min tak ke video par), uske baad ₹4 per 30 sec · Bina payment video nahi banta</p>
-<button class="ghost" onclick="go('admin')">Owner Login</button></footer>
+<footer><p>MotionKaro — Motion Graphics Video Service · 2 revision free (10 min tak ke video par), uske baad ₹4 per 30 sec · Bina payment video nahi banta</p></footer>
 </main>
 <script src="/js/app.js"></script>
 </body></html>

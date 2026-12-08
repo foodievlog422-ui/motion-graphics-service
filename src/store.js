@@ -11,6 +11,7 @@ class MemoryStore {
   constructor() { this.users = new Map(); this.orders = new Map(); this.messages = []; this.sessions = new Map(); this.settings = new Map(); this.kind = 'memory-dev'; }
   async init() {}
   async createUser(u) { this.users.set(u.id, u); return u; }
+  async updateUser(id, patch) { const u = this.users.get(id); if (!u) return null; Object.assign(u, patch); return u; }
   async userByLogin(login) { for (const u of this.users.values()) if (u.email === login || u.mobile === login) return u; return null; }
   async userById(id) { return this.users.get(id) || null; }
   async createOrder(o) { this.orders.set(o.id, o); return o; }
@@ -41,6 +42,7 @@ class PgStore {
     await q(`GRANT ALL ON ALL TABLES IN SCHEMA mgservice TO service_role`).catch(()=>{});
   }
   async createUser(u) { await this.pool.query(`INSERT INTO mgservice.users (id,name,email,mobile,pass_hash,salt) VALUES ($1,$2,$3,$4,$5,$6)`, [u.id,u.name,u.email,u.mobile,u.pass_hash,u.salt]); return u; }
+  async updateUser(id, patch) { if (patch.name !== undefined) await this.pool.query(`UPDATE mgservice.users SET name=$2 WHERE id=$1`, [id, patch.name]); return this.userById(id); }
   async userByLogin(login) { const r = await this.pool.query(`SELECT * FROM mgservice.users WHERE email=$1 OR mobile=$1`, [login]); return r.rows[0] || null; }
   async userById(id) { const r = await this.pool.query(`SELECT * FROM mgservice.users WHERE id=$1`, [id]); return r.rows[0] || null; }
   async createOrder(o) { await this.pool.query(`INSERT INTO mgservice.orders (id,user_id,data) VALUES ($1,$2,$3)`, [o.id, o.user_id, JSON.stringify(o)]); return o; }

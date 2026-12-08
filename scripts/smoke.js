@@ -39,6 +39,24 @@ async function main() {
   r = await json('u', 'POST', '/api/auth/signup', { name: 'Test User', email: 'test@example.com', password: 'testpass1' });
   ok('signup', r.body.ok === true);
 
+  // ---- Unified mobile auth: EK form, Mobile + Password, EK button (owner ka locked pattern)
+  r = await json('m1', 'POST', '/api/auth/mobile', { mobile: '9812345678', password: 'mobilepass1' });
+  ok('mobile auth: naya number -> account auto-created + login', r.body.ok === true && r.body.created === true);
+  r = await json('m1', 'POST', '/api/auth/name', { name: 'Mobile Wala User' });
+  ok('mobile auth: login ke baad naam joda', r.body.ok === true && r.body.name === 'Mobile Wala User');
+  r = await json('m1', 'GET', '/api/auth/me');
+  ok('mobile auth: me -> naam + mobile dikhta hai', r.body.loggedIn === true && r.body.name === 'Mobile Wala User' && r.body.mobile === '9812345678');
+  r = await json('m2', 'POST', '/api/auth/mobile', { mobile: '9812345678', password: 'mobilepass1' });
+  ok('mobile auth: purana number + sahi password -> login (created:false)', r.body.ok === true && r.body.created === false);
+  r = await json('m2', 'POST', '/api/auth/mobile', { mobile: '919812345678', password: 'mobilepass1' });
+  ok('mobile auth: 91-prefix normalise hokar wahi account login', r.body.ok === true && r.body.created === false);
+  r = await json('m3', 'POST', '/api/auth/mobile', { mobile: '9812345678', password: 'galatpass1' });
+  ok('mobile auth: galat password -> 401, koi login nahi', r.status === 401 && !r.body.ok);
+  r = await json('m3', 'POST', '/api/auth/signup', { name: 'Duplicate', mobile: '9812345678', password: 'whatever1' });
+  ok('mobile auth: galat password ke baad bhi duplicate account NAHI bana (409)', r.status === 409);
+  r = await json('m3', 'POST', '/api/auth/mobile', { mobile: '12345', password: 'mobilepass1' });
+  ok('mobile auth: galat number format -> 400', r.status === 400);
+
   r = await json('u', 'POST', '/api/orders', { template: 'Kinetic Typography', describe: 'Mere shop ke liye reel banao', durationSec: 30, font: 'Hindi Devanagari', voice: 'Hindi Female Warm' });
   ok('order created', r.body.ok && r.body.order);
   const o = r.body.order;
@@ -52,6 +70,17 @@ async function main() {
   ok('homepage text has NO UPI number/id', !home.includes('9365989016') && !home.includes('@fam'));
   const appjs = await (await fetch(base + '/js/app.js')).text();
   ok('frontend JS has NO UPI number/id', !appjs.includes('9365989016') && !appjs.includes('@fam'));
+
+  // ---- Complaint fixes: single mobile form, deposit page, no public owner login
+  ok('homepage: EK form — Mobile + Password + EK button', home.includes('Login / Account Banayein') && home.includes('id="ma_mobile"') && home.includes('id="ma_pass"'));
+  ok('homepage: purana tabbed signup/login form GAYA', !home.includes('su_email') && !home.includes('tabSignup') && !home.includes('Signup Karo'));
+  ok('homepage: Owner Login / Owner Panel ka koi public nishan NAHI', !home.includes('Owner Login') && !home.includes('Owner Panel') && !home.includes('id="admin"'));
+  ok('app.js: Owner Login / Owner Panel text NAHI', !appjs.includes('Owner Login') && !appjs.includes('Owner Panel'));
+  ok('homepage: dedicated Deposit section hai', home.includes('id="deposit"') && home.includes('Deposit — Payment Karo'));
+  ok('app.js: deposit page ke saare elements', appjs.includes('openDeposit') && appjs.includes('Maine Pay Kar Diya') && appjs.includes('Amount Copy Karo') && appjs.includes('Deposit / Pay Karo') && appjs.includes('depWindow'));
+  const ownerPage = await fetch(base + '/owner');
+  const ownerHtml = await ownerPage.text();
+  ok('hidden /owner route par hi panel khulta hai', ownerPage.status === 200 && ownerHtml.includes('Owner Panel') && ownerHtml.includes('/js/owner.js'));
 
   const qr = await call('u', 'GET', '/api/orders/' + o.id + '/qr');
   const qrBuf = Buffer.from(await qr.arrayBuffer());
