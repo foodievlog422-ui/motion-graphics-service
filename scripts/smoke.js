@@ -19,16 +19,17 @@ async function main() {
   };
   const json = async (who, m, u, d) => { const r = await call(who, m, u, d); return { status: r.status, body: await r.json().catch(() => ({})) }; };
 
-  let r = await json('u', 'GET', '/health'); ok('health', r.body.ok && r.body.templates === 40);
+  let r = await json('u', 'GET', '/health'); ok('health', r.body.ok && r.body.templates === 41);
   r = await json('u', 'GET', '/api/templates');
   const tpls = r.body.templates || [];
-  ok('templates api returns 40', tpls.length === 40);
-  ok('template names unique', new Set(tpls.map(t => t.name)).size === 40);
+  ok('templates api returns 41', tpls.length === 41);
+  ok('template names unique', new Set(tpls.map(t => t.name)).size === 41);
   const FIELDS = ['name','category','bestFor','desc','duration','size','visual','technique','font','voice','voiceSpeed','captions','music','hook','needs'];
   ok('every template has full 13-point detail', tpls.every(t => FIELDS.every(f => typeof t[f] === 'string' && t[f].trim().length > 0)));
   ok('horror batch = 10', tpls.filter(t => t.category === 'Horror Video').length === 10);
   ok('editing service batch item = 1', tpls.filter(t => t.category === 'Editing Service').length === 1);
-  const NEWNAMES = ['Andheri Kahani — Horror Long Story','60 Second Darr — Horror Shorts','Rakshak vs Darr — VS Horror Story','Cinematic Film Look Video','Bolti Caption Video (Word-Sync)','Paper Collage Explainer (Vox Style)','Isometric Diagram Explainer','One-Take Kahani Video','Lambi Video Se Shorts Pack'];
+  const NEWNAMES = ['Andheri Kahani — Horror Long Story','60 Second Darr — Horror Shorts','Rakshak vs Darr — VS Horror Story','Cinematic Film Look Video','Bolti Caption Video (Word-Sync)','Paper Collage Explainer (Vox Style)','Isometric Diagram Explainer','One-Take Kahani Video','Lambi Video Se Shorts Pack','What-If Animated Kahani Reel (Aap Wale Style)'];
+  ok('animated story template = 1 (what-if kahani)', tpls.filter(t => t.category === 'Animated Story').length === 1);
   ok('all sampled new templates present', NEWNAMES.every(n => tpls.some(t => t.name === n)));
   ok('no phase-2/3 items sold (no Avatar/Blender/Parallax)', !tpls.some(t => /avatar|blender|parallax/i.test(t.name)));
   ok('no copyrighted horror characters anywhere', !JSON.stringify(tpls).includes('Stree') && !JSON.stringify(tpls).includes('Valak'));

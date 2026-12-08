@@ -408,6 +408,16 @@ const TEMPLATES = [
     font: 'Bold Modern', voice: "Customer's Own Voice", voiceSpeed: 'Normal', captions: 'Word-by-word highlight', music: 'No Music',
     hook: '(Har Short ki pehli line hi uska hook hoti hai — lambi video se chuni hui)',
     needs: 'Apni lambi video ka link/file, kitne Shorts chahiye (5 ya 10), channel ka naam'
+  },
+  {
+    name: 'What-If Animated Kahani Reel (Aap Wale Style)', category: 'Animated Story', bestFor: 'Story, facts aur entertainment creators jo series chalana chahte hai',
+    desc: '"Maan lo aap..." se shuru hone wali second-person animated kahani — viewer hi hero hai, numbered problems ke saath din-b-din aage badhti story, aur aakhir me do bade choices; Part 2 comment-wale choice par banta hai.',
+    duration: '60 – 90 sec', size: '9:16',
+    visual: 'Saaf flat rangon wale simple scenes, bade expressive characters, Hindi Devanagari captions; screen par Problem counter (Problem 1, 2, 3...) aur Day counter (Day 1, Day 2...) ke saaf overlay; palette cream + teal + charcoal, premium look, koi neon nahi.',
+    technique: '2D sprite/stick-style character animation, har problem par naya scene cut, beech me count-up aur status animation (din, bachi hui cheezein, score), aakhir me do bade choice cards ke saath freeze-frame — Part 2 comment-wale choice par banta hai; kahani ke aakhir me fictional-story disclaimer card aata hai.',
+    font: 'Bold Modern', voice: 'Hindi Male Calm', voiceSpeed: 'Normal', captions: 'Bold burned-in', music: 'Calm',
+    hook: 'Maan lo aapko ek din ke liye invisible hone ki power mil gayi…',
+    needs: 'What-if wala situation/topic (ya "Muse likh de" — kahani hum bana denge), aakhir ke do choices agar tumhare paas hai (warna hum bana denge), channel ka naam/logo (optional). Note: video ke aakhir me disclaimer aata hai — "Poori kahani kalpanik hai"'
   }
 ];
 module.exports = TEMPLATES;
