@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MotionKaro — Motion Graphics Videos, Bata ke Banwao</title>
+<meta name="description" content="Motion graphics video editing service. 30 sec sirf Rs 10. Bata ke banwao — font, voice, style sab tum choose karo.">
+<link rel="stylesheet" href="/css/style.css"></head>
+<body>
+<header class="top"><div class="brand">Motion<span>Karo</span></div><nav id="navAuth"></nav></header>
+<main>
+<section class="hero">
+<h1>Motion Graphics Video,<br><em>Bata ke Banwao.</em></h1>
+<p class="sub">Jaise tum sochte ho, waise likh do — hum usi style me video bana denge. Font, voice, colour, music — sab tumhare haath me.</p>
+<div class="price-chip">30 sec = ₹10 &nbsp;·&nbsp; 1 min = ₹20 &nbsp;·&nbsp; 2 revision FREE</div>
+<button class="cta" onclick="go('order')">Apna Video Banwao</button>
+<p class="note">Bina payment ke koi video nahi banta — pehle exact amount pay karo, phir kaam shuru.</p>
+</section>
+
+<section id="templates"><h2>16 Template Styles</h2><div id="tplGrid" class="grid"></div></section>
+
+<section id="calc" class="card">
+<h2>Price Calculator</h2>
+<label>Video ki length: <b id="calcLabel">30 sec</b></label>
+<input type="range" id="calcRange" min="10" max="600" step="10" value="30">
+<div class="calc-out">Total: <b id="calcPrice">₹10</b></div>
+<p class="note">Rate: ₹10 per 30 sec (pro-rata). Payment ke time exact amount me 1–99 paise judte hain taaki tumhara payment 1:1 pehchana ja sake — total wahi rehta hai, bas paise wala hissa alag hota hai.</p>
+<table class="ptable"><tr><td>30 sec</td><td>₹10</td></tr><tr><td>1 min</td><td>₹20</td></tr><tr><td>1:30</td><td>₹30</td></tr><tr><td>2 min</td><td>₹40</td></tr><tr><td>3 min</td><td>₹60</td></tr><tr><td>5 min</td><td>₹100</td></tr><tr><td>10 min</td><td>₹200</td></tr></table>
+</section>
+
+<section id="auth" class="card hidden">
+<h2 id="authTitle">Signup / Login</h2>
+<div class="tabs"><button id="tabSignup" class="tab on" onclick="authTab('signup')">Signup</button><button id="tabLogin" class="tab" onclick="authTab('login')">Login</button></div>
+<div id="signupForm">
+<input id="su_name" placeholder="Tumhara naam"><input id="su_email" placeholder="Email"><input id="su_mobile" placeholder="Mobile (optional)"><input id="su_pass" type="password" placeholder="Password (min 6 character)">
+<button class="cta" onclick="doSignup()">Signup Karo</button></div>
+<div id="loginForm" class="hidden">
+<input id="li_login" placeholder="Email ya Mobile"><input id="li_pass" type="password" placeholder="Password">
+<button class="cta" onclick="doLogin()">Login Karo</button></div>
+<p id="authMsg" class="msg"></p>
+</section>
+
+<section id="order" class="card hidden">
+<h2>Order Karo — Bata ke Banwao</h2>
+<label>Template style</label><select id="o_template"></select>
+<label>Kis tarah ka video banwana hai? Apne words me batao *</label>
+<textarea id="o_describe" rows="4" placeholder="Jaise: Mere shop ke liye 30 sec ki reel banao, pehle offer dikhana, phir price, last me mera logo..."></textarea>
+<label>Reference video / style note (optional)</label><input id="o_reference" placeholder="Koi link ya style ka note">
+<label>Video length</label><select id="o_duration"><option value="30">30 sec — ₹10</option><option value="60">1 min — ₹20</option><option value="90">1:30 — ₹30</option><option value="120">2 min — ₹40</option><option value="180">3 min — ₹60</option><option value="300">5 min — ₹100</option><option value="600">10 min — ₹200</option></select>
+<label>Font style <span id="fontPreview" class="fontprev">Tumhara Text Aisa Dikhega</span></label>
+<select id="o_font"><option>Bold Modern</option><option>Hindi Devanagari</option><option>Handwritten</option><option>Gaming Bold</option><option>Minimal Clean</option><option>Cinematic</option><option>Rounded Friendly</option><option>Outline / Stroke</option></select>
+<div class="row"><div><label>Voice style</label><select id="o_voice"><option>Hindi Male Calm</option><option>Hindi Male Energetic</option><option>Hindi Female Warm</option><option>English Male Calm</option><option>English Female</option><option>No Voiceover — Music Only</option><option>Customer's Own Voice</option></select></div>
+<div><label>Voice speed</label><select id="o_speed"><option>Normal</option><option>Slow</option><option>Fast</option></select></div></div>
+<div class="row"><div><label>Language</label><select id="o_lang"><option>Hindi</option><option>Hinglish</option><option>English</option></select></div>
+<div><label>Size</label><select id="o_size"><option>9:16</option><option>16:9</option><option>1:1</option></select></div></div>
+<div class="row"><div><label>Caption style</label><select id="o_cap"><option>Bold burned-in</option><option>Word-by-word highlight</option><option>Minimal subtitle</option><option>No captions</option></select></div>
+<div><label>Music mood</label><select id="o_music"><option>Energetic</option><option>Calm</option><option>Horror / Dark</option><option>Corporate</option><option>No Music</option></select></div></div>
+<div class="row"><div><label>Text colour</label><input type="color" id="o_tc" value="#111111"></div>
+<div><label>Background colour</label><input type="color" id="o_bc" value="#fff7e8"></div></div>
+<div class="row"><div><label>Script</label><select id="o_script"><option value="own">Main apna script dunga (message me)</option><option value="muse">Muse likh de</option></select></div>
+<div><label>Animation pace</label><select id="o_pace"><option>Normal</option><option>Fast / Punchy</option><option>Slow / Smooth</option></select></div></div>
+<button class="cta" onclick="doOrder()">Order Place Karo</button>
+<p id="orderMsg" class="msg"></p>
+</section>
+
+<section id="myorders" class="hidden"><h2>Mere Orders</h2><div id="orderList"></div></section>
+
+<section id="detail" class="card hidden">
+<button class="ghost" onclick="backToOrders()">← Saare Orders</button>
+<h2 id="d_title">Order</h2><div id="d_body"></div>
+<div id="d_pay"></div>
+<h3>Messages / Changes</h3><div id="d_msgs" class="msgs"></div>
+<textarea id="d_msgtext" rows="2" placeholder="Kuch change ya message likho..."></textarea>
+<button class="cta small" onclick="sendMsg()">Message Bhejo</button>
+<div id="d_rev"></div>
+</section>
+
+<section id="admin" class="card hidden">
+<h2>Owner Panel</h2>
+<div id="adminGate"></div>
+<div id="adminBody" class="hidden"><p class="note" id="adminNote"></p><div id="adminOrders"></div></div>
+</section>
+
+<footer><p>MotionKaro — Motion Graphics Video Service · 2 revision free (10 min tak ke video par), uske baad ₹4 per 30 sec · Bina payment video nahi banta</p>
+<button class="ghost" onclick="go('admin')">Owner Login</button></footer>
+</main>
+<script src="/js/app.js"></script>
+</body></html>
