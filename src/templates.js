@@ -418,6 +418,16 @@ const TEMPLATES = [
     font: 'Bold Modern', voice: 'Hindi Male Calm', voiceSpeed: 'Normal', captions: 'Bold burned-in', music: 'Calm',
     hook: 'Maan lo aapko ek din ke liye invisible hone ki power mil gayi…',
     needs: 'What-if wala situation/topic (ya "Muse likh de" — kahani hum bana denge), aakhir ke do choices agar tumhare paas hai (warna hum bana denge), channel ka naam/logo (optional). Note: video ke aakhir me disclaimer aata hai — "Poori kahani kalpanik hai"'
+  },
+  {
+    name: 'Stick Figure Horror Kahani (Raat Wala Style)', category: 'Horror Story', bestFor: 'Horror story Reels wale creator, lok-katha sunane wale channel',
+    desc: 'First-person horror kahani — "mere saath jo hua..." wale andaaz me shuru hoti hai; ek minimalist stick-figure hero har scene me khud kahani jeeta hai, aur lok-katha wale vishwas ke saath dheere-dheere darr badhta hai.',
+    duration: '60 – 90 sec', size: '9:16',
+    visual: 'Minimalist flat stick-figure character — gol sir, simple rang wala shareer, patli baahein-taangein — jo har scene me khud acting karta hai (chalta, rukta, peeche mud ke dekhta hai); peeche flat silhouette backgrounds: sunset wali chhat, gaon ka ghar, raat ki sunsaan gali; dark moody grade aur halka circular vignette; pehle frame par HUGE bold Devanagari title text, moti kaali outline ke saath (safed + laal lines).',
+    technique: 'Scene-by-scene slow build — har scene me character ka naya action, camera halka slow push-in; hook wala bada title pehle frame ko cover karta hai; aakhir me dara hua chehra/aankhon ka creepy close-up zoom jahan kahani rukti hai; lok-katha disclaimer card aakhir me aata hai.',
+    font: 'Hindi Devanagari', voice: 'Hindi Male Calm', voiceSpeed: 'Slow', captions: 'Bold burned-in', music: 'Horror-Dark',
+    hook: 'कहते हैं, रात को पीपल के पेड़ के नीचे नाम नहीं लेना चाहिए…',
+    needs: 'Apni lok-katha ya ghatna ka topic (ya "Muse likh de" — kahani hum bana denge), gaon/jagah ka mahaul agar koi khaas hai, channel ka naam. Note: video lok-katha ke roop me pesh hoti hai aur aakhir me disclaimer lagta hai.'
   }
 ];
 module.exports = TEMPLATES;

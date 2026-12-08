@@ -31,7 +31,7 @@ const pricePaise = (sec) => Math.round(sec * 1000 / 30);
 // base 4 min + har 30 sec video length par 1 min (30 sec video = ~5 min),
 // +2 min customer ki apni voice, +2 min "Muse likh de" script,
 // +3 min heavy templates (story / collage / isometric type).
-const HEAVY_TEMPLATES = ['Story Scene Animation', 'Andheri Kahani — Horror Long Story', 'Haveli Ka Saaya — Animated Horror Kahani', 'Rakshak vs Darr — VS Horror Story', 'Paper Collage Explainer (Vox Style)', 'Isometric Diagram Explainer', 'One-Take Kahani Video', 'What-If Animated Kahani Reel (Aap Wale Style)'];
+const HEAVY_TEMPLATES = ['Story Scene Animation', 'Andheri Kahani — Horror Long Story', 'Haveli Ka Saaya — Animated Horror Kahani', 'Rakshak vs Darr — VS Horror Story', 'Paper Collage Explainer (Vox Style)', 'Isometric Diagram Explainer', 'One-Take Kahani Video', 'What-If Animated Kahani Reel (Aap Wale Style)', 'Stick Figure Horror Kahani (Raat Wala Style)'];
 function etaSecondsFor(o) {
   let s = 240 + Math.round((o.durationSec || 30) / 30) * 60;
   if (o.voice === "Customer's Own Voice") s += 120;

@@ -19,17 +19,19 @@ async function main() {
   };
   const json = async (who, m, u, d) => { const r = await call(who, m, u, d); return { status: r.status, body: await r.json().catch(() => ({})) }; };
 
-  let r = await json('u', 'GET', '/health'); ok('health', r.body.ok && r.body.templates === 41);
+  let r = await json('u', 'GET', '/health'); ok('health', r.body.ok && r.body.templates === 42);
   r = await json('u', 'GET', '/api/templates');
   const tpls = r.body.templates || [];
-  ok('templates api returns 41', tpls.length === 41);
-  ok('template names unique', new Set(tpls.map(t => t.name)).size === 41);
+  ok('templates api returns 42', tpls.length === 42);
+  ok('template names unique', new Set(tpls.map(t => t.name)).size === 42);
   const FIELDS = ['name','category','bestFor','desc','duration','size','visual','technique','font','voice','voiceSpeed','captions','music','hook','needs'];
   ok('every template has full 13-point detail', tpls.every(t => FIELDS.every(f => typeof t[f] === 'string' && t[f].trim().length > 0)));
   ok('horror batch = 10', tpls.filter(t => t.category === 'Horror Video').length === 10);
   ok('editing service batch item = 1', tpls.filter(t => t.category === 'Editing Service').length === 1);
-  const NEWNAMES = ['Andheri Kahani — Horror Long Story','60 Second Darr — Horror Shorts','Rakshak vs Darr — VS Horror Story','Cinematic Film Look Video','Bolti Caption Video (Word-Sync)','Paper Collage Explainer (Vox Style)','Isometric Diagram Explainer','One-Take Kahani Video','Lambi Video Se Shorts Pack','What-If Animated Kahani Reel (Aap Wale Style)'];
+  const NEWNAMES = ['Andheri Kahani — Horror Long Story','60 Second Darr — Horror Shorts','Rakshak vs Darr — VS Horror Story','Cinematic Film Look Video','Bolti Caption Video (Word-Sync)','Paper Collage Explainer (Vox Style)','Isometric Diagram Explainer','One-Take Kahani Video','Lambi Video Se Shorts Pack','What-If Animated Kahani Reel (Aap Wale Style)','Stick Figure Horror Kahani (Raat Wala Style)'];
   ok('animated story template = 1 (what-if kahani)', tpls.filter(t => t.category === 'Animated Story').length === 1);
+  ok('horror story template = 1 (stick figure kahani)', tpls.filter(t => t.category === 'Horror Story').length === 1);
+  ok('stick figure horror template present', tpls.some(t => t.name === 'Stick Figure Horror Kahani (Raat Wala Style)'));
   ok('all sampled new templates present', NEWNAMES.every(n => tpls.some(t => t.name === n)));
   ok('no phase-2/3 items sold (no Avatar/Blender/Parallax)', !tpls.some(t => /avatar|blender|parallax/i.test(t.name)));
   ok('no copyrighted horror characters anywhere', !JSON.stringify(tpls).includes('Stree') && !JSON.stringify(tpls).includes('Valak'));
@@ -134,6 +136,9 @@ async function main() {
   // = 240 base + 120 length + 180 heavy + 120 voice + 120 script = 780s
   r = await json('u', 'POST', '/api/orders', { template: 'Paper Collage Explainer (Vox Style)', describe: 'complex order', durationSec: 60, voice: "Customer's Own Voice", scriptOption: 'muse' });
   ok('ETA complex 60s order = 780s', r.body.ok && r.body.order.eta_seconds === 780);
+  // ETA heavy: 60s stick-figure horror (heavy list) = 240 base + 120 length + 180 heavy = 540s
+  r = await json('u', 'POST', '/api/orders', { template: 'Stick Figure Horror Kahani (Raat Wala Style)', describe: 'Meri lok-katha wali horror kahani', durationSec: 60, voice: 'Hindi Male Calm', voiceSpeed: 'Slow' });
+  ok('order with stick-figure horror template accepted + heavy ETA 540s', r.body.ok && r.body.order && r.body.order.template === 'Stick Figure Horror Kahani (Raat Wala Style)' && r.body.order.eta_seconds === 540);
   // ETA length scaling: 120s plain = 240 + 240 = 480s
   r = await json('u', 'POST', '/api/orders', { describe: 'lamba plain order', durationSec: 120 });
   ok('ETA plain 120s order = 480s', r.body.ok && r.body.order.eta_seconds === 480);
