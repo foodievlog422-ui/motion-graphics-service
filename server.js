@@ -21,15 +21,24 @@ const PAYEE_NAME = process.env.PAYEE_NAME || 'Motion Graphics Service';
 const SESSION_SECRET = process.env.SESSION_SECRET || crypto.randomBytes(24).toString('hex');
 const PORT = process.env.PORT || 3100;
 
-const TEMPLATES = [
-  'Kinetic Typography','Icon + Infographic','Prize / Offer Animation','Countdown / Urgency',
-  'VS / Comparison','Shape / Geometric','Explainer / Promo','Card Swipe / Carousel',
-  'Stats / Leaderboard','News / Breaking Style','Story Scene Animation','Photo Animation (Ken Burns)',
-  'Whiteboard / Doodle','Quote / Shayari / Lyric','Logo Reveal / Intro-Outro','Map / Location'
-];
+const TEMPLATES = require('./src/templates');
+const TEMPLATE_NAMES = TEMPLATES.map(t => t.name);
 
 // Rs 10 per 30 seconds, pro-rata per second.
 const pricePaise = (sec) => Math.round(sec * 1000 / 30);
+
+// Delivery ETA (seconds), order se calculate hota hai:
+// base 4 min + har 30 sec video length par 1 min (30 sec video = ~5 min),
+// +2 min customer ki apni voice, +2 min "Muse likh de" script,
+// +3 min heavy templates (story / collage / isometric type).
+const HEAVY_TEMPLATES = ['Story Scene Animation', 'Andheri Kahani — Horror Long Story', 'Haveli Ka Saaya — Animated Horror Kahani', 'Rakshak vs Darr — VS Horror Story', 'Paper Collage Explainer (Vox Style)', 'Isometric Diagram Explainer', 'One-Take Kahani Video'];
+function etaSecondsFor(o) {
+  let s = 240 + Math.round((o.durationSec || 30) / 30) * 60;
+  if (o.voice === "Customer's Own Voice") s += 120;
+  if (o.scriptOption === 'muse') s += 120;
+  if (HEAVY_TEMPLATES.includes(o.template)) s += 180;
+  return s;
+}
 const revisionPaise = (sec) => Math.round(sec * 400 / 30); // Rs 4 per 30 sec
 
 let storeP = null;
@@ -109,7 +118,7 @@ async function handler(req, res) {
       const { suffix, amount } = await uniqueAmount(store, base);
       const order = {
         id: uid('ord'), user_id: s.uid, status: 'awaiting_payment',
-        template: TEMPLATES.includes(b.template) ? b.template : 'Bata ke Banwao (Custom)',
+        template: TEMPLATE_NAMES.includes(b.template) ? b.template : 'Bata ke Banwao (Custom)',
         describe: String(b.describe || '').slice(0, 4000), reference: String(b.reference || '').slice(0, 500),
         font: String(b.font || 'Bold Modern'), voice: String(b.voice || 'Hindi Male Calm'), voiceSpeed: String(b.voiceSpeed || 'Normal'),
         language: String(b.language || 'Hindi'), captions: String(b.captions || 'Bold burned-in'),
@@ -117,8 +126,9 @@ async function handler(req, res) {
         music: String(b.music || 'Energetic'), size: ['9:16','16:9','1:1'].includes(b.size) ? b.size : '9:16',
         scriptOption: String(b.scriptOption || 'own'), pace: String(b.pace || 'Normal'),
         durationSec: sec, base_paise: base, suffix, amount_paise: amount,
-        revisions_used: 0, revision_due_paise: 0, delivery_url: '', created_at: now(), paid_at: ''
+        revisions_used: 0, revision_due_paise: 0, delivery_url: '', created_at: now(), paid_at: '', delivery_eta: ''
       };
+      order.eta_seconds = etaSecondsFor(order);
       await store.createOrder(order);
       if (order.describe) await store.addMessage({ id: uid('msg'), order_id: order.id, from: 'user', text: order.describe, created_at: now() });
       return send(res, 200, { ok: true, order: publicOrder(order) });
@@ -166,7 +176,8 @@ async function handler(req, res) {
       if (action === 'mark_paid') {
         if (order.revision_due_paise && order.revision_status === 'verification_pending') { await store.updateOrder(order.id, { revision_due_paise: 0, revision_status: '', revisions_used: (order.revisions_used || 0) + 1, status: 'revision' }); return send(res, 200, { ok: true, revisionPaid: true }); }
         if (order.status !== 'verification_pending') return send(res, 400, { error: 'Order verification_pending me nahi hai — pehle customer "I have paid" dabaye, aur receipt Gmail/FamPay alert se match karo (5 min window, 3 ghante tak rescue, ek receipt ek hi baar)' });
-        await store.updateOrder(order.id, { status: 'paid', paid_at: now() }); return send(res, 200, { ok: true });
+        const etaSec = order.eta_seconds || etaSecondsFor(order);
+        await store.updateOrder(order.id, { status: 'paid', paid_at: now(), eta_seconds: etaSec, delivery_eta: new Date(Date.now() + etaSec * 1000).toISOString() }); return send(res, 200, { ok: true });
       }
       if (action === 'status') {
         const next = b.status;

@@ -19,7 +19,19 @@ async function main() {
   };
   const json = async (who, m, u, d) => { const r = await call(who, m, u, d); return { status: r.status, body: await r.json().catch(() => ({})) }; };
 
-  let r = await json('u', 'GET', '/health'); ok('health', r.body.ok && r.body.templates === 16);
+  let r = await json('u', 'GET', '/health'); ok('health', r.body.ok && r.body.templates === 40);
+  r = await json('u', 'GET', '/api/templates');
+  const tpls = r.body.templates || [];
+  ok('templates api returns 40', tpls.length === 40);
+  ok('template names unique', new Set(tpls.map(t => t.name)).size === 40);
+  const FIELDS = ['name','category','bestFor','desc','duration','size','visual','technique','font','voice','voiceSpeed','captions','music','hook','needs'];
+  ok('every template has full 13-point detail', tpls.every(t => FIELDS.every(f => typeof t[f] === 'string' && t[f].trim().length > 0)));
+  ok('horror batch = 10', tpls.filter(t => t.category === 'Horror Video').length === 10);
+  ok('editing service batch item = 1', tpls.filter(t => t.category === 'Editing Service').length === 1);
+  const NEWNAMES = ['Andheri Kahani — Horror Long Story','60 Second Darr — Horror Shorts','Rakshak vs Darr — VS Horror Story','Cinematic Film Look Video','Bolti Caption Video (Word-Sync)','Paper Collage Explainer (Vox Style)','Isometric Diagram Explainer','One-Take Kahani Video','Lambi Video Se Shorts Pack'];
+  ok('all sampled new templates present', NEWNAMES.every(n => tpls.some(t => t.name === n)));
+  ok('no phase-2/3 items sold (no Avatar/Blender/Parallax)', !tpls.some(t => /avatar|blender|parallax/i.test(t.name)));
+  ok('no copyrighted horror characters anywhere', !JSON.stringify(tpls).includes('Stree') && !JSON.stringify(tpls).includes('Valak'));
   r = await json('u', 'GET', '/api/price?sec=30'); ok('price 30s = 1000 paise', r.body.paise === 1000);
   r = await json('u', 'GET', '/api/price?sec=60'); ok('price 60s = 2000 paise', r.body.paise === 2000);
   r = await json('u', 'GET', '/api/price?sec=600'); ok('price 600s = 20000 paise', r.body.paise === 20000);
@@ -33,6 +45,8 @@ async function main() {
   ok('unique paise suffix 1..99', o.suffix >= 1 && o.suffix <= 99 && o.amount_paise === 1000 + o.suffix);
   ok('order has no UPI id anywhere', !JSON.stringify(o).includes('9365989016') && !JSON.stringify(o).includes('@fam'));
   ok('font/voice saved', o.font === 'Hindi Devanagari' && o.voice === 'Hindi Female Warm');
+  ok('ETA plain 30s order = 300s (4 min base + 1 min)', o.eta_seconds === 300);
+  ok('no delivery_eta before payment', !o.delivery_eta);
 
   const home = await (await fetch(base + '/')).text();
   ok('homepage text has NO UPI number/id', !home.includes('9365989016') && !home.includes('@fam'));
@@ -59,6 +73,9 @@ async function main() {
   ok('revision blocked before paid', r.status === 403);
 
   r = await json('a', 'POST', '/api/admin/orders/' + o.id, { action: 'mark_paid' }); ok('admin mark paid after verification_pending', r.body.ok);
+  r = await json('u', 'GET', '/api/orders/' + o.id);
+  const etaMs = Date.parse(r.body.order.delivery_eta) - Date.parse(r.body.order.paid_at);
+  ok('delivery_eta set at mark_paid = paid_at + eta_seconds', r.body.order.delivery_eta && Math.abs(etaMs - r.body.order.eta_seconds * 1000) < 5000);
   r = await json('a', 'POST', '/api/admin/orders/' + o.id, { action: 'status', status: 'in_editing' }); ok('paid -> in_editing', r.body.ok);
   r = await json('a', 'POST', '/api/admin/orders/' + o.id, { action: 'status', status: 'delivered', delivery_url: 'https://example.com/video.mp4' }); ok('delivered with link', r.body.ok);
 
@@ -76,6 +93,20 @@ async function main() {
   r = await json('u', 'POST', '/api/orders', { describe: 'teesra order', durationSec: 30 });
   const o3 = r.body.order;
   ok('suffixes unique among simultaneously pending orders', o3.suffix !== o2.suffix && o3.amount_paise !== o2.amount_paise);
+
+  // order with a NEW horror template must be accepted and saved as-is
+  r = await json('u', 'POST', '/api/orders', { template: 'Andheri Kahani — Horror Long Story', describe: 'Meri horror kahani ka video banao', durationSec: 300, font: 'Hindi Devanagari', voice: 'Hindi Male Calm', voiceSpeed: 'Slow' });
+  ok('order with new horror template accepted', r.body.ok && r.body.order && r.body.order.template === 'Andheri Kahani — Horror Long Story');
+  r = await json('u', 'POST', '/api/orders', { template: 'Lambi Video Se Shorts Pack', describe: 'Podcast se shorts banao', durationSec: 60 });
+  ok('order with editing-service template accepted', r.body.ok && r.body.order && r.body.order.template === 'Lambi Video Se Shorts Pack');
+
+  // ETA complexity: 60s heavy template + own voice + Muse script
+  // = 240 base + 120 length + 180 heavy + 120 voice + 120 script = 780s
+  r = await json('u', 'POST', '/api/orders', { template: 'Paper Collage Explainer (Vox Style)', describe: 'complex order', durationSec: 60, voice: "Customer's Own Voice", scriptOption: 'muse' });
+  ok('ETA complex 60s order = 780s', r.body.ok && r.body.order.eta_seconds === 780);
+  // ETA length scaling: 120s plain = 240 + 240 = 480s
+  r = await json('u', 'POST', '/api/orders', { describe: 'lamba plain order', durationSec: 120 });
+  ok('ETA plain 120s order = 480s', r.body.ok && r.body.order.eta_seconds === 480);
 
   console.log(`\n${pass} passed, ${fail} failed`);
   srv.close(); process.exit(fail ? 1 : 0);

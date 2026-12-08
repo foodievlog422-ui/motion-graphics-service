@@ -17,6 +17,18 @@ h2{font-size:21px;margin:4px 0 12px}h3{margin:18px 0 8px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .tpl{background:#fff;border:1px solid #EDE3D0;border-radius:12px;padding:12px;font-weight:600;font-size:14px}
 .tpl small{display:block;color:#6B7672;font-weight:400;margin-top:4px}
+.tpl .tplmeta{color:#0E7C66;font-weight:600;font-size:12px}
+.tpl details{margin-top:8px}.tpl summary{color:#0E7C66;font-weight:700;font-size:13px;cursor:pointer}
+.tdetail{font-weight:400;font-size:13px;color:#333D39}.tdetail p{margin:6px 0}
+.etabox{background:#FFFDF6;border:1.5px solid #E8B33C;border-radius:12px;padding:12px;margin:10px 0}
+.steps{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:12px}
+.step{border:1px solid #DDD3BE;border-radius:12px;padding:2px 8px;color:#6B7672;font-weight:600}
+.step.done{background:#DDF3EC;color:#0E7C66;border-color:#0E7C66}
+.step.now{background:#FDF0D5;color:#7A5410;border-color:#E8B33C}
+.steparr{color:#B9AC8D}
+.eta-timer{font-size:34px;font-weight:800;text-align:center;margin:8px 0 4px;color:#1C2321}
+.pbar{background:#F0E7D3;border-radius:8px;height:10px;overflow:hidden}
+.pfill{background:#0E7C66;height:100%;width:4%;transition:width 1s linear}
 input,select,textarea{width:100%;padding:11px;border:1.5px solid #DDD3BE;border-radius:10px;font-size:15px;margin:5px 0 10px;background:#FFFEF9;font-family:inherit}
 input[type=color]{height:44px;padding:4px}input[type=range]{padding:0}
 label{font-weight:600;font-size:14px;display:block;margin-top:8px}
